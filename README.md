@@ -33,7 +33,7 @@ Unduh `docs/index.html`, lalu buka di Chrome.
 ## Teknologi
 - **Rust** tanpa pustaka luar, dikompilasi ke **WebAssembly**: denah 3D, animasi tokoh, fisika bola, dan alur misi
 - **WebGL2** dan GLSL: bayangan, siang dan malam, air, awan, serta tekstur prosedural
-- **Web Audio**: semua efek suara dibuat langsung oleh kode
+- **Web Audio**: semua efek suara dibuat langsung oleh kode; suara Kak Farhan dibuat dengan ElevenLabs (suara AI)
 
 ## Merakit
 Perlu Rust dan Python 3.
@@ -51,3 +51,10 @@ Hasilnya `dist/index.html`, yang juga disalin ke `docs/index.html`.
 | `src/game.rs` | Misi, sholat berjamaah, dan permainan olahraga |
 | `src/mesh.rs`, `src/math.rs` | Pembuat bentuk 3D dan matematika |
 | `web/index.html` | Tampilan, suara, dan shader |
+| `web/suara/` | Rekaman suara tokoh. `daftar.json` memasangkan tiap berkas dengan teks di `src/story.rs`; teksnya harus sama persis |
+
+## Kontributor
+- [Shibghotallah Mujaddidi](https://github.com/shibghotallahmujaddidi-creator): penggagas, pemilik proyek, dan pengarah isi game
+- Claude (Anthropic): penulisan kode, model 3D, dan video pratinjau
+
+Suara tokoh dibuat dengan ElevenLabs.
