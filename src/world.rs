@@ -7,7 +7,6 @@ const WHITE: C = [240, 238, 230];
 const CREAM: C = [232, 224, 200];
 const GREEN: C = [30, 116, 78];
 const DGREEN: C = [22, 82, 58];
-const GOLD: C = [226, 176, 62];
 const WOODC: C = [146, 96, 58];
 const GREY: C = [150, 150, 148];
 
@@ -27,10 +26,10 @@ pub const SEAT: V3 = v(37.1, 0.3, 29.45);
 pub const BED: V3 = v(-35.4, 0.3, 29.2);
 
 impl World {
-    fn solid(&mut self, a: V3, b: V3, c: C, m: u8) { self.m.bx(a, b, c, m); self.col.push([a.x.min(b.x), a.z.min(b.z), a.x.max(b.x), a.z.max(b.z)]); }
-    fn block(&mut self, x0: f32, z0: f32, x1: f32, z1: f32) { self.col.push([x0, z0, x1, z1]) }
-    fn floor(&mut self, r: [f32; 4], y: f32) { self.floors.push((r, y)) }
-    fn text(&mut self, cell: usize, a: &str, b: &str, style: &str) { self.signs.push(format!("{cell}|{a}|{b}|{style}")) }
+    pub(crate) fn solid(&mut self, a: V3, b: V3, c: C, m: u8) { self.m.bx(a, b, c, m); self.col.push([a.x.min(b.x), a.z.min(b.z), a.x.max(b.x), a.z.max(b.z)]); }
+    pub(crate) fn block(&mut self, x0: f32, z0: f32, x1: f32, z1: f32) { self.col.push([x0, z0, x1, z1]) }
+    pub(crate) fn floor(&mut self, r: [f32; 4], y: f32) { self.floors.push((r, y)) }
+    pub(crate) fn text(&mut self, cell: usize, a: &str, b: &str, style: &str) { self.signs.push(format!("{cell}|{a}|{b}|{style}")) }
 
     /// Dinding dengan lubang (dari, sampai, bawah, atas). Lubang ber-ambang > 0.3 jadi jendela.
     fn wall(&mut self, along_x: bool, fix: f32, a: f32, b: f32, y: f32, h: f32, ops: &[(f32, f32, f32, f32)], col: C, ground: bool) {
@@ -153,32 +152,19 @@ impl World {
         for (a, b) in [(-0.5, -1.), (0.5, -1.), (-0.5, 1.), (0.5, 1.)] { self.m.cbx(v(x + a, 0.3, z + b), 0.06, 2.1, 0.06, [84, 92, 100], METAL); }
         self.block(x - 0.5, z - 1., x + 0.5, z + 1.);
     }
-    fn lamp_post(&mut self, x: f32, z: f32) {
+    pub(crate) fn lamp_post(&mut self, x: f32, z: f32) {
         self.m.rod(v(x, 0., z), v(x, 3.6, z), 0.06, 0.045, 7, [38, 60, 52], METAL);
         self.m.cbx(v(x, 0., z), 0.3, 0.35, 0.3, GREY, PLAIN);
         self.m.lathe(v(x, 3.6, z), &[(0.05, 0.), (0.2, 0.12), (0.22, 0.3), (0.05, 0.45)], 9, [255, 240, 205], LAMP);
         self.lamps.push([x, 3.8, z, 1.]);
         self.block(x - 0.12, z - 0.12, x + 0.12, z + 0.12);
     }
-    fn bench(&mut self, x: f32, z: f32, along_x: bool) {
+    pub(crate) fn bench(&mut self, x: f32, z: f32, along_x: bool) {
         let (w, d) = if along_x { (1.8, 0.45) } else { (0.45, 1.8) };
         self.m.cbx(v(x, 0.42, z), w, 0.07, d, WOODC, WOOD);
         let (a, b) = if along_x { (0.7, 0.) } else { (0., 0.7) };
         for s in [-1., 1.] { self.m.cbx(v(x + a * s, 0., z + b * s), 0.3, 0.42, 0.3, GREY, PLAIN); }
         self.block(x - w / 2., z - d / 2., x + w / 2., z + d / 2.);
-    }
-    fn dome(&mut self, c: V3, r: f32, col: C) {
-        let p: Vec<(f32, f32)> = [(0.94, 0.), (1.02, 0.2), (1.04, 0.42), (0.97, 0.68), (0.82, 0.92), (0.6, 1.12), (0.36, 1.27), (0.15, 1.4), (0.04, 1.56)].iter().map(|&(a, b)| (a * r, b * r)).collect();
-        self.m.lathe(c, &p, 32, col, DOME);
-        let t = c + v(0., r * 1.52, 0.);
-        self.m.rod(t, t + v(0., r * 0.5, 0.), 0.03 * r, 0.015 * r, 6, GOLD, METAL);
-        self.m.lathe(t + v(0., r * 0.1, 0.), &[(0.01, 0.), (0.08 * r, 0.08 * r), (0.01, 0.16 * r)], 8, GOLD, METAL);
-        // bulan sabit
-        for k in 0..10 {
-            let (a, b) = (k as f32 / 10. * 4.6 - 0.73, (k + 1) as f32 / 10. * 4.6 - 0.73);
-            let q = |a: f32| t + v(a.sin() * 0.13 * r, r * 0.62 - a.cos() * 0.13 * r, 0.);
-            self.m.rod(q(a), q(b), 0.02 * r, 0.02 * r, 4, GOLD, METAL);
-        }
     }
     fn house(&mut self, x: f32, z: f32, w: f32, d: f32, c: C) {
         self.m.cbx(v(x, 0., z), w, 3., d, c, WALL);
@@ -209,30 +195,14 @@ impl World {
         flat(&mut w, 18., -30., 66., -25.5, pv, PAVING, 9);
         flat(&mut w, 16.5, -46., 29., -20., pv, PAVING, 9);
         flat(&mut w, -32., -34., -16.5, -17., pv, PAVING, 9);
+        flat(&mut w, -4.6, -13., 4.6, 1.6, [170, 112, 94], PAVING, 0);
         // ---- pagar keliling
         let f = |w: &mut World, a: V3, b: V3| { w.solid(a, b, CREAM, WALL); w.m.bx(v(a.x - 0.08, 2.1, a.z - 0.08), v(b.x + 0.08, 2.2, b.z + 0.08), GREEN, PLAIN); };
-        f(&mut w, v(-70., 0., 61.8), v(-7., 2.1, 62.1)); f(&mut w, v(7., 0., 61.8), v(70., 2.1, 62.1));
+        w.pagar_depan();
         f(&mut w, v(-70., 0., -62.), v(70., 2.1, -61.7)); f(&mut w, v(-70., 0., -62.), v(-69.7, 2.1, 62.)); f(&mut w, v(69.7, 0., -62.), v(70., 2.1, 62.));
-        for k in 0..36 { let x = -68. + k as f32 * 3.9; if x.abs() > 8. { w.m.cbx(v(x, 0., 61.95), 0.4, 2.5, 0.4, WHITE, WALL); } }
         w.block(-70., 74., 70., 75.); w.block(-41., 60., -40., 75.); w.block(40., 60., 41., 75.);
         // ---- gerbang
-        for s in [-1f32, 1.] {
-            w.solid(v(s * 5.2, 0., 60.9), v(s * 7.2, 7., 63.), WHITE, WALL);
-            w.m.bx(v(s * 5.1, 0., 60.8), v(s * 7.3, 0.9, 63.1), GREEN, PLAIN);
-            w.m.bx(v(s * 5., 7., 60.7), v(s * 7.4, 7.3, 63.2), GREEN, PLAIN);
-            w.dome(v(s * 6.2, 7.3, 61.95), 0.95, GREEN);
-            w.lamps.push([s * 4.6, 3.2, 63.6, 1.]);
-            w.m.lathe(v(s * 5., 3., 63.3), &[(0.02, 0.), (0.16, 0.1), (0.16, 0.34), (0.02, 0.45)], 8, [255, 240, 205], LAMP);
-            for k in 0..3 { let zz = 60.95 - k as f32 * 1.; w.m.bx(v(s * 5.1, 0.1, zz), v(s * 5.15, 1.9, zz - 0.95), GREEN, METAL); }
-        }
-        w.m.arch(true, -5.3, 5.3, 61.95, 3.6, 3.9, 1.5, 5.9, 4.4, 1.1, WHITE);
-        w.m.bx(v(-5.6, 5.8, 61.1), v(5.6, 7.7, 62.8), DGREEN, PLAIN);
-        w.m.bx(v(-5.7, 7.7, 61.), v(5.7, 7.85, 62.9), GOLD, METAL);
-        w.m.sign(v(0., 6.75, 62.83), v(0., 0., 1.), 10.4, 1.7, 0);
-        w.m.sign(v(0., 6.75, 61.07), v(0., 0., -1.), 10.4, 1.7, 1);
-        w.dome(v(0., 7.85, 61.95), 1.5, GOLD);
-        w.text(0, "PONDOK PESANTREN ATTAQWA PUTRA", "Ujungharapan, Babelan, Bekasi", "hijau");
-        w.text(1, "FI AMANILLAH", "Sampai jumpa lagi, santri!", "hijau");
+        w.gapura();
         // pos satpam
         w.solid(v(8., 0., 55.5), v(10.6, 2.7, 58.1), WHITE, WALL);
         w.m.bx(v(7.95, 1., 56.), v(8.05, 2.1, 57.6), [150, 190, 200], GLASS);
@@ -268,61 +238,12 @@ impl World {
             w.text(7 + k, ["KAMAR 1", "KAMAR 2", "KAMAR 3", "KAMAR 4", "KAMAR 5"][k], "", "putih");
             w.text(12 + k, ["KELAS 7A", "KELAS 7B", "KELAS 7C", "KELAS 8A", "KELAS 8B"][k], "", "putih"); }
         w.text(37, "papan", "", "papan");
-        // ---- MASJID
-        w.m.bx(v(-16., 0., -54.), v(16., 0.6, -22.), [222, 218, 206], TILE);
-        for k in 0..3 { let k = k as f32; w.m.bx(v(-15., 0., -22.), v(15., 0.45 - k * 0.15, -21.6 + k * 0.4), [206, 200, 186], TILE); }
-        w.floor([-16., -54., 16., -22.], 0.6); w.floor([-15., -22., 15., -21.], 0.3);
-        w.floors.push(([-13., -52., 13., -27.], 0.62));
-        w.m.quad(v(-12.8, 0.62, -27.3), v(12.8, 0.62, -27.3), v(12.8, 0.62, -51.8), v(-12.8, 0.62, -51.8), [38, 112, 78], CARPET);
-        for k in 0..5 { let a = -15. + k as f32 * 6.; w.m.arch(true, a, a + 6., -22.6, 0.6, 3.3, 1.7, 6., 2.3, 0.5, WHITE);
-            w.block(a, -22.85, a + 0.7, -22.35); w.block(a + 5.3, -22.85, a + 6., -22.35); }
-        for k in 0..5 { let a = -13. + k as f32 * 5.2; w.m.arch(true, a, a + 5.2, -27., 0.6, 2.8, 1.3, 7., if k % 2 == 0 { 1.5 } else { 1.1 }, 0.4, WHITE);
-            let hw = if k % 2 == 0 { 1.5 } else { 1.1 };
-            w.block(a, -27.2, a + 2.6 - hw, -26.8); w.block(a + 2.6 + hw, -27.2, a + 5.2, -26.8); }
-        for s in [-1f32, 1.] {
-            for k in 0..5 { let a = -52. + k as f32 * 5.; w.m.arch(false, a, a + 5., s * 13., 1.6, 3.2, 1.3, 7., 1.0, 0.4, WHITE);
-                w.m.bx(v(s * 13.2, 0.6, a), v(s * 12.8, 1.6, a + 5.), WHITE, WALL);
-                w.m.bx(v(s * 13., 1.6, a + 1.5), v(s * 13.02, 4.4, a + 3.5), [160, 205, 190], GLASS); }
-            w.block(s * 13. - 0.25, -52., s * 13. + 0.25, -27.);
-            for k in 0..4 { w.m.arch(false, -22.6 - 4.4, -22.6, s * 15., 0.6, 3.3, 1.4, 6., 1.5, 0.4, WHITE); if k == 0 { break } }
-        }
-        w.solid(v(-13.2, 0.6, -52.2), v(-1.6, 7., -51.8), WHITE, WALL); w.solid(v(1.6, 0.6, -52.2), v(13.2, 7., -51.8), WHITE, WALL);
-        w.m.arch(true, -1.7, 1.7, -51.9, 0.6, 3., 1., 7., 1.2, 0.5, WHITE);
-        w.solid(v(-1.6, 0.6, -54.), v(1.6, 5., -53.4), DGREEN, WALL);
-        w.m.bx(v(-1.7, 0.6, -54.), v(-1.4, 5., -52.), WHITE, WALL); w.m.bx(v(1.4, 0.6, -54.), v(1.7, 5., -52.), WHITE, WALL); w.m.bx(v(-1.7, 4.6, -54.), v(1.7, 5., -52.), WHITE, WALL);
-        // kaligrafi, mimbar
-        w.m.sign(v(0., 5.75, -51.55), v(0., 0., 1.), 5.6, 1.2, 17); w.text(17, "لَا إِلٰهَ إِلَّا اللهُ مُحَمَّدٌ رَسُولُ اللهِ", "", "arab");
-        w.solid(v(2.4, 0.62, -51.5), v(3.8, 1.5, -50.2), WOODC, WOOD); w.m.bx(v(2.4, 1.5, -51.5), v(3.8, 2.4, -51.3), WOODC, WOOD); w.m.bx(v(2.6, 0.62, -50.2), v(3.6, 1.1, -49.7), WOODC, WOOD);
-        for x in [-6.5f32, 6.5] { for z in [-34f32, -45.] { w.m.cyl(v(x, 0.62, z), 0.34, 6.3, 16, WHITE, WALL); w.m.cyl(v(x, 0.62, z), 0.42, 0.7, 16, GREEN, TILE); w.m.cyl(v(x, 6.2, z), 0.5, 0.5, 16, GOLD, METAL); w.block(x - 0.35, z - 0.35, x + 0.35, z + 0.35); } }
-        // plafon, atap, kubah, menara
-        w.m.bx(v(-13.2, 6.9, -52.2), v(13.2, 7.4, -26.8), WHITE, PLAIN); w.m.bx(v(-15.3, 5.95, -27.2), v(15.3, 6.3, -22.2), WHITE, PLAIN);
-        w.m.bx(v(-13.5, 7.35, -52.5), v(13.5, 7.55, -26.5), GREEN, PLAIN);
-        let mut x = -13.2; while x < 13.3 { for z in [-26.7, -52.3] { w.m.cbx(v(x, 7.5, z), 0.5, 0.6, 0.25, WHITE, WALL); } x += 1.1; }
-        let mut z = -51.9; while z < -26.8 { for x in [-13.3, 13.3] { w.m.cbx(v(x, 7.5, z), 0.25, 0.6, 0.5, WHITE, WALL); } z += 1.1; }
-        w.m.cyl(v(0., 7.4, -39.5), 6., 2.1, 32, WHITE, WALL);
-        for k in 0..16 { let a = k as f32 / 16. * 6.2832; let c = v(a.cos() * 6., 7.9, -39.5 + a.sin() * 6.); w.m.lathe(c, &[(0.01, 0.), (0.35, 0.02), (0.35, 0.9), (0.01, 1.3)], 8, [120, 170, 160], GLASS); }
-        w.dome(v(0., 9.5, -39.5), 6., GREEN);
-        for s in [-1f32, 1.] { for zz in [-30f32, -49.] { w.m.cyl(v(s * 10.5, 7.4, zz), 1.5, 0.8, 16, WHITE, WALL); w.dome(v(s * 10.5, 8.2, zz), 1.5, GREEN); }
-            let b = v(s * 17.6, 0., -24.);
-            w.m.cbx(b, 3., 5., 3., WHITE, WALL); w.m.cbx(b, 3.2, 1., 3.2, GREEN, PLAIN); w.block(b.x - 1.6, b.z - 1.6, b.x + 1.6, b.z + 1.6);
-            w.m.cyl(b + v(0., 5., 0.), 1.2, 9., 12, WHITE, WALL); w.m.cyl(b + v(0., 14., 0.), 1.8, 0.4, 16, GREEN, PLAIN);
-            for k in 0..14 { let a = k as f32 / 14. * 6.2832; w.m.cbx(b + v(a.cos() * 1.7, 14.4, a.sin() * 1.7), 0.08, 0.8, 0.08, WHITE, PLAIN); }
-            w.m.cyl(b + v(0., 14.4, 0.), 0.95, 5., 12, WHITE, WALL); w.m.cyl(b + v(0., 19.4, 0.), 1.35, 0.3, 16, GREEN, PLAIN);
-            for k in 0..6 { let a = k as f32 / 6. * 6.2832; w.m.cbx(b + v(a.cos() * 0.8, 19.7, a.sin() * 0.8), 0.18, 1.8, 0.18, WHITE, WALL); }
-            w.m.cyl(b + v(0., 21.5, 0.), 1.2, 0.2, 16, GREEN, PLAIN); w.dome(b + v(0., 21.7, 0.), 1.1, GOLD);
-            w.lamps.push([b.x, 20.5, b.z, 1.]);
-        }
-        w.m.sign(v(0., 6.6, -26.45), v(0., 0., 1.), 5., 1., 18); w.text(18, "مَسْجِدُ التَّقْوَى", "", "arab");
-        for (x, z) in [(0f32, -39.5f32), (-9.5, -32.), (9.5, -32.), (-9.5, -47.), (9.5, -47.), (0., -48.), (0., -31.)] {
-            w.lamps.push([x, 5.4, z, 1.6]);
-            w.m.rod(v(x, 6.9, z), v(x, 5.8, z), 0.02, 0.02, 4, GOLD, METAL);
-            w.m.lathe(v(x, 5.4, z), &[(0.02, 0.), (0.34, 0.12), (0.4, 0.26), (0.05, 0.5)], 12, [255, 244, 214], LAMP); }
-        for x in [-10f32, 0., 10.] { w.lamps.push([x, 5.4, -24.8, 0.8]); w.m.cbx(v(x, 5.8, -24.8), 0.5, 0.1, 0.5, [255, 244, 214], LAMP); }
-        w.ao.push([-15., -52., 15., -22.6]); w.map.push(([-16., -54., 16., -22.], 3));
+        // ---- MASJID JAMI ATTAQWA (src/attaqwa.rs)
+        w.masjid(&mut r);
         // rak sandal & rak Quran
         w.m.bx(v(-13.8, 0., -20.6), v(-10., 0.7, -20.2), WOODC, WOOD);
         for k in 0..14 { w.m.cbx(v(-13.6 + k as f32 * 0.27, 0.7, -20.4), 0.09, 0.05, 0.25, [[40, 60, 90], [150, 70, 40], [30, 30, 30]][k % 3], PLAIN); }
-        for s in [-1f32, 1.] { w.solid(v(s * 12.7, 0.62, -50.), v(s * 12.3, 2., -47.), WOODC, WOOD); for k in 0..16 { w.m.cbx(v(s * 12.28, 1.2, -49.8 + k as f32 * 0.17), 0.12, 0.28, 0.1, [[30, 100, 70], [150, 40, 50], [40, 60, 120]][k % 3], PLAIN); } }
+        for s in [-1f32, 1.] { w.solid(v(s * 15., 0.62, -50.5), v(s * 14.6, 2., -47.5), WOODC, WOOD); for k in 0..16 { w.m.cbx(v(s * 14.58, 1.2, -50.3 + k as f32 * 0.17), 0.12, 0.28, 0.1, [[30, 100, 70], [150, 40, 50], [40, 60, 120]][k % 3], PLAIN); } }
         // ---- tempat wudu
         w.solid(v(24.6, 0., -43.), v(24.9, 2.2, -32.), [120, 176, 176], TILE);
         w.m.bx(v(21., 0.02, -43.), v(26.5, 0.1, -32.), [190, 206, 204], TILE); w.m.bx(v(23.6, 0.1, -43.), v(24.6, 0.35, -32.), [168, 196, 196], TILE); w.block(23.7, -43., 24.6, -32.);
@@ -420,6 +341,7 @@ impl World {
         for k in 0..13 { let x = -84. + k as f32 * 14.; if k == 6 { continue } let c = [[236, 224, 196], [196, 216, 214], [230, 200, 176], [214, 220, 190]][k % 4]; w.house(x + r.range(-1., 1.), 82., 9., 7., c); let h = r.range(5., 7.5); w.m.tree(v(x + 7., 0., 79. + r.range(0., 6.)), h, 2.4, &mut r); }
         for k in 0..14 { let z = -58. + k as f32 * 9.5; for s in [-1f32, 1.] { let x = s * (78. + r.range(0., 14.)); if k % 3 == 0 { w.house(x + s * 6., z, 9., 8., [226, 216, 196]); } let h = r.range(5.5, 8.); if r.next() < 0.6 { w.m.tree(v(x, 0., z + 4.), h, 2.8, &mut r); } else { w.m.palm(v(x, 0., z + 4.), h + 1., &mut r); } } }
         for k in 0..16 { let x = -76. + k as f32 * 10.; let h = r.range(5.5, 8.); w.m.tree(v(x, 0., -70. - r.range(0., 8.)), h, 3., &mut r); if k % 4 == 1 { w.house(x + 4., -84., 10., 8., [230, 214, 190]); } }
+        for k in 0..11 { let h = r.range(5.5, 8.); w.m.tree(v(-26. + k as f32 * 5.2, 0., 98. + r.range(0., 6.)), h, 3., &mut r); }
         // semak, bunga, rumput
         let fl: [C; 4] = [[72, 124, 52], [92, 140, 56], [200, 70, 90], [226, 170, 60]];
         for k in 0..52 { let t = k as f32; let s = if k % 2 == 0 { -1. } else { 1. }; w.m.bush(v(s * 8.7, 0., 8. + t * 1.0), 0.5, fl[(k / 2) % 4], &mut r); }

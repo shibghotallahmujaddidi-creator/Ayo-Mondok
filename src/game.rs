@@ -19,7 +19,7 @@ const PRAY: [(&str, &str, Pose); 9] = [
     ("Allahu Akbar", "Takbiratul ihram", Pose::Takbir), ("Allahu Akbar", "Rukuk", Pose::Ruku), ("Sami'allahu liman hamidah", "I'tidal", Pose::Stand),
     ("Allahu Akbar", "Sujud", Pose::Sujud), ("Allahu Akbar", "Duduk di antara dua sujud", Pose::Duduk), ("Allahu Akbar", "Sujud kedua", Pose::Sujud),
     ("Allahu Akbar", "Tasyahud akhir (rakaat lain dipersingkat)", Pose::Duduk), ("Assalamu'alaikum warahmatullah", "Salam ke kanan", Pose::SalamR), ("Assalamu'alaikum warahmatullah", "Salam ke kiri", Pose::SalamL)];
-pub const PLACES: [(&str, f32, f32, f32); 9] = [("Gerbang", 0., 67., 0.), ("Asrama", -31.2, 23., -1.2), ("Ruang Kelas", 31.2, 25.3, 1.3), ("Kantin", -31.5, -9.8, -1.5708), ("Masjid", 0., -18., 0.), ("Tempat Wudu", 20., -37.5, 1.5708), ("Lapangan Olahraga", 50., -27.7, 0.9), ("Taman Jejak Sejarah", -32., -28., -0.7), ("Panggung Plaza", -11., -6.5, -1.5708)];
+pub const PLACES: [(&str, f32, f32, f32); 9] = [("Gerbang", 0., 67., 0.), ("Asrama", -31.2, 23., -1.2), ("Ruang Kelas", 31.2, 25.3, 1.3), ("Kantin", -31.5, -9.8, -1.5708), ("Masjid", 0., -13., 0.), ("Tempat Wudu", 20., -37.5, 1.5708), ("Lapangan Olahraga", 50., -27.7, 0.9), ("Taman Jejak Sejarah", -32., -28., -0.7), ("Panggung Plaza", -11., -6.5, -1.5708)];
 
 pub struct Game {
     pub w: World, pub inst: Inst, pub u: Vec<f32>, pub inp: Input, pub ui: Vec<String>, pub sfx: Vec<u32>,
@@ -433,7 +433,7 @@ impl Game {
         for k in 0..8 { let l = ls[k].1; let fade = 1. - smooth(16., 24., ls[k].0); for j in 0..3 { q[64 + k * 4 + j] = l[j] } q[67 + k * 4] = l[3] * fade; }
         // titik tujuan di layar
         q[100] = 0.; if let Some(g) = self.target { let g2 = g + v(0., 2.1, 0.); let x = vp[0] * g2.x + vp[4] * g2.y + vp[8] * g2.z + vp[12]; let y = vp[1] * g2.x + vp[5] * g2.y + vp[9] * g2.z + vp[13]; let w = vp[3] * g2.x + vp[7] * g2.y + vp[11] * g2.z + vp[15]; q[100] = if w > 0. { 1. } else { -1. }; q[101] = x / w.abs().max(0.01); q[102] = y / w.abs().max(0.01); q[103] = (g - self.p).flat().len(); q[107] = g.x; q[108] = g.z; }
-        q[104] = self.p.x; q[105] = self.p.z; q[106] = self.yaw; q[109] = if self.p.x.abs() < 13. && self.p.z < -27. && self.p.z > -52. { 1. } else { 0. }; let _ = &mut e;
+        q[104] = self.p.x; q[105] = self.p.z; q[106] = self.yaw; q[109] = if self.p.x.abs() < 15.4 && self.p.z < -27. && self.p.z > -52. { 1. } else { 0. }; let _ = &mut e;
     }
     #[allow(dead_code)]
     pub fn debug(&mut self, x: f32, z: f32, yaw: f32, pitch: f32, hour: f32) { self.mode = Mode::Walk; self.p = v(x, 0., z); self.p.y = self.ground(self.p); self.yaw = yaw; self.pitch = pitch; self.hour = hour; self.hour_to = hour; }

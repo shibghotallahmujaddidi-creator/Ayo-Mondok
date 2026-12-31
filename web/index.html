@@ -120,7 +120,7 @@ void main(){
 }</script>
 <script id="fsd" type="x-shader">#version 300 es
 precision mediump float; in vec2 U; flat in int M; in vec3 P; in vec3 N; in vec3 C; in vec3 O; uniform sampler2D A;
-void main(){ if(M==7&&texture(A,U).a<.45)discard; if(M==20||M==21)discard; }</script>
+void main(){ if((M==7||M==26)&&texture(A,U).a<.45)discard; if(M==20||M==21)discard; }</script>
 <script id="fs" type="x-shader">#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 P; in vec3 N; in vec3 C; in vec2 U; in vec3 O; flat in int M; out vec4 F;
@@ -145,7 +145,23 @@ void main(){
   else if(M==5){vec2 w=q*vec2(2.,16.);float g=ns(w+ns(q*3.)*2.);a*=.72+.42*g;a*=.92+.1*ns(q*vec2(8.,90.));sp=.12;gl=24.;}
   else if(M==6){float e=ln(q/.6,vec2(.008));a*=mix(.68,.95+.08*h1(floor(q/.6)),e);sp=.35;gl=60.;rf=.07;}
   else if(M==17){float r=mod(P.z+47.6+.6,1.7);float x=fract(P.x/.78+.5);a*=.8+.3*ns(P.xz*60.);float l=smoothstep(.05,.02,abs(r-.1));vec3 gd=pow(vec3(.88,.72,.36),vec3(2.2));a=mix(a,gd,l);float ar=smoothstep(.022,.008,abs(length(vec2((x-.5)*.78,max(r<1.?0.:0.,abs(r-1.15)-.25)*1.))-.27))*step(.35,r);a=mix(a,gd*.8,ar*.55);float ed=smoothstep(.02,.0,abs(x-.0))+smoothstep(.98,1.,x);a=mix(a,gd*.6,ed*.35);}
-  else if(M==18){float g=atan(O.z,O.x);float t=atan(P.z+39.5,P.x);vec2 k=vec2(U.x*32.,U.y);float d=ln(vec2(k.x+k.y*3.,k.x-k.y*3.),vec2(.05));a*=mix(1.35,.9,d);sp=.55;gl=42.;rf=.12;}
+  else if(M==18||M==24){ // kubah Masjid Jami Attaqwa: jalur dan lengkung emas di atas ubin hijau
+    float t=U.y,big=M==18?1.:0.,ci=sqrt(max(1.-t*t,.0004));float w=min(length(vec2(dFdx(t),dFdy(t)))*1.2+.001,.2);float gd=0.;
+    #define LN(d,h) ((1.-smoothstep(h-w*.5,h+w*.7,abs(d)))*min(1.,h*2.4/w))
+    if(big>.5){float n=40.,x=(fract(U.x*n)-.5)*2.,y=t/.17;float ux=x*.092;
+      gd=max(LN(t-.008,.006),LN(t-.178,.006));
+      if(t<.175){float top=.115;float r=length(vec2(ux,max(t-top,0.)));gd=max(gd,LN(r-.062,.006)*step(.02,t));gd=max(gd,LN(r-.040,.0035)*step(.03,t)*.8);vec2 st=vec2(ux,t-.085);float an3=atan(st.x,st.y);gd=max(gd,1.-smoothstep(.012,.022,length(st)*(1.+.55*abs(sin(an3*4.)))));}
+      float x2=(fract(U.x*20.)-.5)*ci*.314;float hw=.030*mix(1.,.55,smoothstep(.3,.85,t));
+      if(t>.24&&t<.9)gd=max(gd,LN(abs(x2)-hw,.0055));
+      gd=max(gd,LN(abs(x2)+abs(t-.225)*.9-.024,.006)*step(t,.26)*step(.19,t));
+      if(t>.86)gd=max(gd,LN(t-.9,.006));
+    }else{float k=U.x*20.;float a1=abs(fract(k+t*7.)-.5),a2=abs(fract(k-t*7.)-.5);float ww=.075;float fk=clamp(1.4-fwidth(k)*2.2,0.,1.);
+      if(t<.44)gd=max((1.-smoothstep(ww*.7,ww*1.3,min(a1,a2)))*fk+(1.-fk)*.28,LN(t-.012,.012));
+      float x2=(fract(U.x*10.)-.5)*ci*.628;if(t>.40)gd=max(gd,LN(x2,.012));}
+    float e=ln(vec2(U.x*(big>.5?96.:44.),t*(big>.5?22.:12.)),vec2(.03));a*=(.78+.3*h1(floor(vec2(U.x*96.,t*22.))))*mix(.7,1.,e);
+    a=mix(a,pow(vec3(.86,.76,.47),vec3(2.2)),gd);sp=.8;gl=70.;rf=mix(.13,.03,gd);}
+  else if(M==25){vec2 b=q/vec2(1.05,.62);b.x+=.5*mod(floor(b.y),2.);float e=ln(b,vec2(.012,.02));a*=(.75+.5*h1(floor(b)))*(.8+.35*fb(q*3.));a=mix(a*1.9+.006,a,e)*.6;sp=.55;gl=60.;rf=.045;}
+  else if(M==26){vec4 t=texture(A,U);if(t.a<.5||dot(N,V)<0.)discard;a=pow(t.rgb,vec3(2.2));sp=.3;em=.35*night;}
   else if(M==8){n=normalize(vec3(sin(P.x*5.+T*1.8)*.06+(ns(P.xz*3.+T*.5)-.5)*.2,1.,cos(P.z*6.+T*1.4)*.06+(ns(P.zx*3.-T*.4)-.5)*.2));sp=1.2;gl=120.;rf=.45;}
   else if(M==10){sp=1.;gl=160.;rf=.38;a*=.35;em=night*.55;}
   else if(M==11){a*=.94+.08*ns(vec2(atan(O.x,O.z)*4.,O.y*9.));wrap=.15;}
@@ -160,14 +176,14 @@ void main(){
   else if(M==22){a*=.6+.6*ns(vec2(atan(n.x,n.z)*5.,P.y*7.));}
   else if(M==9){F=vec4(aces(pow(C,vec3(2.2))*(.85+1.6*night)*vec3(1.,.96,.86)),1.);F.rgb=pow(F.rgb,vec3(.4545));return;}
   // teduh di dalam dan di kaki bangunan
-  float ins=0.,ao=1.; for(int k=0;k<8;k++){vec4 b=B[k];if(b.z<=b.x)continue;vec2 d2=max(b.xy-P.xz,P.xz-b.zw);float d=max(d2.x,d2.y);if(P.y<7.3)ins=max(ins,smoothstep(.1,-1.6,d));if(P.y<.4&&d>0.)ao*=mix(.68,1.,smoothstep(0.,1.8,d));}
+  float ins=0.,ao=1.; for(int k=0;k<8;k++){vec4 b=B[k];if(b.z<=b.x)continue;vec2 d2=max(b.xy-P.xz,P.xz-b.zw);float d=max(d2.x,d2.y);if(b.y<-50.){vec2 m2=abs(P.xz-vec2(0.,-39.5));if(P.y<9.35||(P.y<14.2&&max(m2.x,m2.y)<9.75))ins=max(ins,smoothstep(.1,-1.6,d));}else if(P.y<7.3)ins=max(ins,smoothstep(.1,-1.6,d));if(P.y<.4&&d>0.)ao*=mix(.68,1.,smoothstep(0.,1.8,d));}
   float ndl=dot(n,sun); float df=clamp((ndl+wrap)/(1.+wrap),0.,1.);
   float sh=1.; vec3 lp=P+n*(.05+.06*(1.-max(ndl,0.))); vec4 s4=LV*vec4(lp,1.); vec3 s=s4.xyz*.5+.5;
   float ef=max(abs(s4.x),abs(s4.y)); if(ef<1.&&df>0.){float px=1./2048.;float z=s.z-.0007; if(hq>0){sh=0.;float r=h1(gl_FragCoord.xy)*6.28;for(int k=0;k<6;k++){float an2=r+float(k)*2.4;float rr=sqrt((float(k)+.5)/6.)*2.1;sh+=texture(S,vec3(s.xy+vec2(cos(an2),sin(an2))*px*rr,z));}sh/=6.;}else sh=texture(S,vec3(s.xy,z)); sh=mix(sh,1.-ins,smoothstep(.85,1.,ef));}
-  vec3 amb=mix(mix(hor*vec3(.55,.5,.42),vec3(.30,.27,.2),.4)*(1.-.9*night),zen*.75+hor*.55,n.y*.5+.5); amb*=mix(1.,.58,ins)*ao; amb+=vec3(.02,.024,.04)*night;
+  vec3 amb=mix(mix(hor*vec3(.55,.5,.42),vec3(.30,.27,.2),.4)*(1.-.9*night),zen*.75+hor*.55,n.y*.5+.5); amb*=mix(vec3(1.),vec3(.80,.70,.56),ins)*ao; amb+=vec3(.02,.024,.04)*night;
   vec3 col=a*(sunC*df*sh+amb*.95);
   // pantulan tanah hangat
-  float li=max(night,ins*.32); if(li>.01){vec3 s2=vec3(0);for(int k=0;k<8;k++){vec3 d=L[k].xyz-P;float r2=dot(d,d);float f=max(dot(n,d/sqrt(r2)),0.)*.8+.2;s2+=f*L[k].w/(1.+.22*r2+.012*r2*r2*.2);}col+=a*s2*vec3(1.,.74,.46)*2.9*li;}
+  float li=max(night,ins*.42); if(li>.01){vec3 s2=vec3(0);for(int k=0;k<8;k++){vec3 d=L[k].xyz-P;float r2=dot(d,d);float f=max(dot(n,d/sqrt(r2)),0.)*.8+.2;s2+=f*L[k].w/(1.+.22*r2+.012*r2*r2*.2);}col+=a*s2*vec3(1.,.74,.46)*2.9*li;}
   vec3 H=normalize(sun+V); col+=sunC*sp*pow(max(dot(n,H),0.),gl)*sh*.6; float fr=pow(1.-max(dot(n,V),0.),4.); if(rf>0.)col=mix(col,sky(reflect(-V,n))*(1.-ins*.6),clamp(rf+fr*.5*step(.05,rf),0.,.8));
   if(M==10)col+=vec3(1.,.66,.3)*em; else col+=a*em;
   if(M==12||M==11||M==23)col+=a*(zen+hor)*fr*.35*(1.-ins*.6);
@@ -234,10 +250,13 @@ async function boot(){
     const c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d');
     const H=['Anak Ujung Malang','Menuntut Ilmu ke Makkah','Singa Karawang-Bekasi','Membangun Pesantren','Pahlawan Nasional'],Y=['1914','Makkah','1945-1949','Attaqwa','2006'];
     const fit=(t,w,s,f)=>{do{g.font=f.replace('$',s);s-=2}while(g.measureText(t).width>w&&s>10)};
-    const sty={hijau:['#0d5a40','#ffffff','#ffd35a'],putih:['#fdfcf5','#0d5a40','#456'],biru:['#1c6f8c','#ffffff','#d9f3ff'],kuning:['#ffc935','#5a2c00','#7a4300'],arab:['#0b4a35','#f6d680','#fff']};
+    const sty={hijau:['#0d5a40','#ffffff','#ffd35a'],putih:['#fdfcf5','#0d5a40','#456'],biru:['#1c6f8c','#ffffff','#d9f3ff'],kuning:['#ffc935','#5a2c00','#7a4300'],krem:['#f2e9b4','#7a3d22','#1c6b45'],arab:['#0b4a35','#f6d680','#fff']};
     for(const[ci,a,b,s]of signs){const k=+ci;
-      if(k<32){const x=k%4*512,y=(k>>2)*128,[bg,fg,sb]=sty[s]||sty.putih;g.save();g.beginPath();g.rect(x,y,512,128);g.clip();g.fillStyle=bg;g.fillRect(x,y,512,128);g.strokeStyle=sb;g.lineWidth=4;g.strokeRect(x+7,y+7,498,114);g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;
-        if(s=='arab'){fit(a,450,72,'700 $px Amiri,"Noto Naskh Arabic",serif');g.direction='rtl';g.fillText(a,x+256,y+64)}
+      if(k<32){const x=k%4*512,y=(k>>2)*128,[bg,fg,sb]=sty[s]||sty.putih;g.save();g.beginPath();g.rect(x,y,512,128);g.clip();g.fillStyle=bg;g.fillRect(x,y,512,128);g.strokeStyle=sb;g.lineWidth=4;if(s!='krem')g.strokeRect(x+7,y+7,498,114);g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;
+        if(s=='medali'||s=='mihrab'){g.fillStyle=s=='medali'?'#0c5a38':'#7d1420';g.fillRect(x,y,512,128);g.translate(x+256,y+64);g.scale(4,1);g.lineWidth=7;g.strokeStyle='#e2cd92';g.beginPath();g.arc(0,0,57,0,7);g.stroke();if(s=='medali'){g.lineWidth=2;g.beginPath();g.arc(0,0,48,0,7);g.stroke()}g.fillStyle=s=='medali'?'#f7f2df':'#e8c873';g.font='700 62px Amiri,"Noto Naskh Arabic",serif';g.direction='rtl';g.fillText('الله',0,6)}
+        else if(s=='ornamen'){g.fillStyle='#f3efe2';g.fillRect(x,y,512,128);for(let k=0;k<8;k++){const cx=x+32+k*64;g.strokeStyle='#18935f';g.lineWidth=7;g.lineCap='round';for(const q of[-1,1]){g.beginPath();g.moveTo(cx,y+116);g.bezierCurveTo(cx+q*42,y+96,cx+q*6,y+58,cx+q*30,y+34);g.stroke();g.beginPath();g.arc(cx+q*20,y+34,10,0,7);g.stroke();g.lineWidth=5;g.beginPath();g.moveTo(cx,y+80);g.quadraticCurveTo(cx+q*20,y+76,cx+q*26,y+96);g.stroke();g.lineWidth=7}g.fillStyle='#d9b04a';g.beginPath();g.ellipse(cx,y+62,7,12,0,0,7);g.fill();g.fillStyle='#18935f';g.beginPath();g.ellipse(cx,y+22,6,14,0,0,7);g.fill()}g.fillStyle='#c9a444';g.fillRect(x,y,512,7);g.fillRect(x,y+121,512,7)}
+        else if(s=='huruf'){g.clearRect(x,y,512,128);g.fillStyle='#1f9a55';g.strokeStyle='#0c5c33';g.lineWidth=5;g.lineJoin='round';const ar=/[\u0600-\u06ff]/.test(a);fit(a,480,ar?96:92,ar?'700 $px Amiri,"Noto Naskh Arabic",serif':'400 $px "Lilita One","Arial Black",sans-serif');if(ar)g.direction='rtl';g.strokeText(a,x+256,y+(ar?60:70));g.fillText(a,x+256,y+(ar?60:70))}
+        else if(s=='arab'){fit(a,450,72,'700 $px Amiri,"Noto Naskh Arabic",serif');g.direction='rtl';g.fillText(a,x+256,y+64)}
         else{fit(a,460,b?56:72,'400 $px "Lilita One","Arial Black",sans-serif');g.fillText(a,x+256,y+(b?50:67));if(b){g.fillStyle=sb;fit(b,440,28,'800 $px Nunito,sans-serif');g.fillText(b,x+256,y+94)}}g.restore();
       }else{const j=k-32,x=j%4*512,y=1024+(j>>2)*512;g.save();g.beginPath();g.rect(x,y,512,512);g.clip();
         if(s=='sejarah'){const n=+a;g.fillStyle='#fbf3dc';g.fillRect(x,y,512,512);g.fillStyle='#0d5a40';g.fillRect(x,y,512,170);g.fillStyle='#ffd35a';g.textAlign='center';g.textBaseline='middle';fit(Y[n],460,110,'400 $px "Lilita One",sans-serif');g.fillText(Y[n],x+256,y+90);g.fillStyle='#12281f';fit(H[n],460,54,'400 $px "Lilita One",sans-serif');g.fillText(H[n],x+256,y+235);g.fillStyle='#8f8a74';for(let r=0;r<5;r++)g.fillRect(x+50,y+300+r*36,r==4?230:412,9)}

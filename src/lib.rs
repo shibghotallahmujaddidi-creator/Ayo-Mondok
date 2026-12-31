@@ -1,6 +1,6 @@
 //! Ayo Mondok! Simulator santri baru. Rust murni -> WebAssembly.
 //! Browser hanya menggambar (WebGL2), membunyikan suara, dan menampilkan tombol.
-mod math; mod mesh; mod people; mod story; mod world; mod game;
+mod math; mod mesh; mod people; mod story; mod world; mod attaqwa; mod game;
 use game::*;
 use std::ptr::addr_of_mut;
 
