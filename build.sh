@@ -14,7 +14,8 @@ d=json.load(open('web/suara/daftar.json',encoding='utf-8')) if os.path.exists('w
 naskah=open('src/story.rs',encoding='utf-8').read()
 for t in d.values(): assert t in naskah, 'Teks suara tidak ada di story.rs: '+t
 v={t:base64.b64encode(open('web/suara/'+f,'rb').read()).decode() for f,t in d.items()}
-open('dist/index.html','w',encoding='utf-8').write(h.replace('/*WASM*/',w).replace('/*SUARA*/',json.dumps(v,ensure_ascii=False)))
+m={f[:-4]:base64.b64encode(open('web/musik/'+f,'rb').read()).decode() for f in sorted(os.listdir('web/musik')) if f.endswith('.mp3')}
+open('dist/index.html','w',encoding='utf-8').write(h.replace('/*WASM*/',w).replace('/*MUSIK*/',json.dumps(m)).replace('/*SUARA*/',json.dumps(v,ensure_ascii=False)))
 P
 mkdir -p docs && cp dist/index.html docs/index.html
 ls -la dist

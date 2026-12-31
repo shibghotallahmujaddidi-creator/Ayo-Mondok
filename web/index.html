@@ -29,6 +29,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #title p{margin:14px 0 18px;max-width:34em;font-size:clamp(17px,2.2vw,21px)}
 #title .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 #title label{font-size:15px;display:grid;gap:4px}
+#gate{align-self:flex-start;font-size:26px;min-height:64px;padding:12px 36px;animation:pls 1.5s ease-in-out infinite}@keyframes pls{50%{transform:scale(1.05)}}
 #title input{height:52px;width:220px;border:0;border-radius:14px;padding:0 16px;font:800 18px var(--body);background:var(--paper);color:var(--ink);user-select:text;-webkit-user-select:text}
 #title small{display:block;margin-top:18px;font-size:14px;line-height:1.5;opacity:.88;max-width:60em}
 #load{display:grid;gap:8px;max-width:320px}#load i{display:block;height:10px;border-radius:5px;background:var(--sun);width:8%}
@@ -37,6 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <h1>Ayo Mondok!</h1>
   <p>Rasakan sehari menjadi santri di Pondok Pesantren Attaqwa Putra, dari gerbang di pagi hari sampai panggung muhadharah di malam hari.</p>
   <div id="load">Membangun pesantren...<i></i></div>
+  <button class="btn" id="gate" hidden>Masuk pesantren</button>
   <div class="row" id="menu0" hidden>
     <label>Nama kamu<input id="nama" maxlength="24" autocomplete="off" placeholder="Santri baru"></label>
     <button class="btn" id="go">Mulai cerita</button>
@@ -100,7 +102,7 @@ kbd{font:400 17px/1 var(--head);background:var(--deep);color:#fff;border-radius:
 <div class="veil" id="order" hidden><div class="panel"><h2></h2><p>Ketuk satu per satu dari yang paling awal.</p><div class="grid"></div></div></div>
 <div class="veil" id="board" hidden><div class="panel"><h2></h2><p style="font-size:19px"></p><p id="bn" style="color:var(--leaf)"></p><button class="btn">Lanjut jelajah</button></div></div>
 <div class="veil" id="pmenu" hidden><div class="panel"><h2>Menu</h2><div class="rowc" style="justify-content:start;margin:0 0 16px"><button class="btn" id="res">Lanjut main</button><button class="btn alt" id="home">Layar awal</button></div>
-  <p id="tl">Pindah ke tempat</p><div class="grid" id="tele"></div><div id="hr"><p style="margin-top:16px">Waktu</p><div class="grid" id="hours"></div></div><p style="margin-top:16px">Pengaturan</p><div class="grid"><button id="snd" class="on">Suara: nyala</button><button id="qual">Gambar: otomatis</button><button id="sens">Putaran kamera: sedang</button><button id="full">Layar penuh</button></div></div></div>
+  <p id="tl">Pindah ke tempat</p><div class="grid" id="tele"></div><div id="hr"><p style="margin-top:16px">Waktu</p><div class="grid" id="hours"></div></div><p style="margin-top:16px">Pengaturan</p><div class="grid"><button id="mus" class="on">Musik: nyala</button><button id="snd" class="on">Semua suara: nyala</button><button id="qual">Gambar: otomatis</button><button id="sens">Putaran kamera: sedang</button><button id="full">Layar penuh</button></div></div></div>
 <div class="veil" id="cert" hidden><div class="panel"><p style="margin:0">Alhamdulillah! Penghargaan Santri Sehari untuk</p><strong></strong><div class="stars"></div><p id="ct"></p><p>Mau merasakan yang asli? Ajak ayah dan ibu datang berkunjung ke Pondok Pesantren Attaqwa Putra, Ujungharapan, Babelan, Bekasi.</p><div class="rowc"><button class="btn" id="c1">Jelajah bebas</button><button class="btn alt" id="c2">Main dari awal</button></div></div></div>
 
 <script id="vs" type="x-shader">#version 300 es
@@ -187,6 +189,7 @@ void main(){vec3 d=normalize(Fw+R*v.x*tf*asp+Up*v.y*tf);float y=max(d.y,0.);vec3
  c=aces(c*.76);F=vec4(pow(c,vec3(.4545)),1.);}</script>
 <script id="wasm" type="text/plain">/*WASM*/</script>
 <script id="suara" type="application/json">/*SUARA*/</script>
+<script id="musik" type="application/json">/*MUSIK*/</script>
 
 <script>
 {
@@ -251,7 +254,7 @@ async function boot(){
   // ---------- suara (dibuat langsung, tanpa berkas)
   let ac=null,mg=null,noise=null,sound=store.get('snd')!=='0';
   function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)();mg=ac.createGain();mg.gain.value=sound?.8:0;mg.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    const w=ac.createBufferSource();w.buffer=noise;w.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=ac.createGain();g.gain.value=.018;w.connect(f).connect(g).connect(mg);w.start()}catch{}}
+    const w=ac.createBufferSource();w.buffer=noise;w.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=ac.createGain();g.gain.value=.018;w.connect(f).connect(g).connect(mg);w.start();startMusic()}catch{}}
   const tone=(f,t,v,ty='sine',dl=0,f2)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+dl;o.type=ty;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+t);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.008);g.gain.exponentialRampToValueAtTime(.0004,n+t);o.connect(g).connect(mg);o.start(n);o.stop(n+t+.02)};
   const hiss=(f,q,t,v,dl=0,at=.005)=>{if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime+dl;s.buffer=noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+at);g.gain.exponentialRampToValueAtTime(.0004,n+t);s.connect(b).connect(g).connect(mg);s.start(n,Math.random());s.stop(n+t+.02)};
   function play(i){if(!ac||!sound)return;[
@@ -262,10 +265,19 @@ async function boot(){
   // suara tokoh: {teks percakapan: berkas mp3 base64}, dari folder web/suara
   let vs=null,vg=null;const voices=JSON.parse($('suara').textContent||'{}'),decoded={};
   const hush=()=>{if(vs){try{vs.stop()}catch{}vs=null}};
-  async function speak(t){hush();speak.now=t;const v=voices[t];if(!ac||!v)return;try{decoded[t]??=await ac.decodeAudioData(Uint8Array.from(atob(v),c=>c.charCodeAt(0)).buffer)}catch{return}if(speak.now!==t)return;if(!vg){vg=ac.createGain();vg.gain.value=1.25;vg.connect(mg)}vs=ac.createBufferSource();vs.buffer=decoded[t];vs.connect(vg);vs.start(ac.currentTime+.12)}
+  async function speak(t){hush();speak.now=t;const v=voices[t];if(!ac||!v)return;try{decoded[t]??=await ac.decodeAudioData(Uint8Array.from(atob(v),c=>c.charCodeAt(0)).buffer)}catch{return}if(speak.now!==t)return;if(!vg){vg=ac.createGain();vg.gain.value=1.25;vg.connect(mg)}vs=ac.createBufferSource();vs.buffer=decoded[t];vs.connect(vg);{const me=vs;me.onended=()=>{if(vs===me)vs=null}}vs.start(ac.currentTime+.12)}
   let amb=0;function ambience(dt,h){if(!ac||!sound)return;amb-=dt;if(amb>0)return;if(h<17.8){amb=.7+Math.random()*2.4;const b=2300+Math.random()*1700;for(let k=0,n=2+Math.random()*4|0;k<n;k++)tone(b+Math.random()*500,.09,.012+Math.random()*.016,'sine',k*.12,b*(.8+Math.random()*.5))}else{amb=.55;for(let k=0;k<3;k++)tone(4300,.045,.009,'sine',k*.06)}}
-  // rebana di layar awal
-  let rb=0,rt=0;function rebana(dt){if(!ac||!sound||state!='title')return;rt-=dt;if(rt>0)return;rt=.19;const p='D.tkD.t.D.tkDkt.'[rb++%16];if(p=='D')tone(120,.28,.2,'sine',0,72);if(p=='t'){hiss(1500,3,.07,.1);tone(410,.07,.04,'triangle')}if(p=='k')hiss(2600,4,.05,.06)}
+  // musik latar: dua lapis selaras (web/musik), dibuat oleh alat/musik.py
+  const LOOP=36.923084,trk={};let music=store.get('musik')!=='0',mload=false;
+  async function startMusic(){if(!ac||mload)return;mload=true;const src=JSON.parse($('musik').textContent||'{}');
+    try{const bufs=await Promise.all(Object.entries(src).map(async([k,v])=>[k,await ac.decodeAudioData(Uint8Array.from(atob(v),c=>c.charCodeAt(0)).buffer)]));const t=ac.currentTime+.05;
+      for(const[k,b]of bufs){const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.loop=true;n.loopStart=.5;n.loopEnd=.5+LOOP;g.gain.value=0;n.connect(g).connect(mg);n.start(t,.5);trk[k]=g}}catch(e){console.warn('Musik tidak dapat diputar',e)}}
+  // seberapa keras tiap lapis, menurut tempat pemain
+  function level(u,h){if(!music)return[0,0];if(state=='title'||!$('cert').hidden)return[1,1];
+    if(u[109]>.5||mission==4&&!isFree)return[0,0];                      // hening di masjid dan saat wudu/sholat
+    const sport=mission==5&&!isFree||isFree&&!$('line').hidden,kelas=u[104]>32&&u[104]<40.2&&u[105]>8&&u[105]<48;
+    let v=sport?[.6,.75]:kelas?[.16,0]:h>=18.3?[.34,.08]:[.45,.22];if(vs)v=v.map(x=>x*.32);return v}
+  function mix(u,h){if(!ac||!trk.melodi)return;const[a,b]=level(u,h),t=ac.currentTime,k=vs?.12:.6;trk.melodi.gain.setTargetAtTime(a,t,k);trk.rebana.gain.setTargetAtTime(b,t,k)}
 
   // ---------- tampilan
   let state='title',play1=false,opts=[],modal=null,busy=false,mission=0,nm=store.get('nama')||'';$('nama').value=nm;
@@ -302,7 +314,7 @@ async function boot(){
   $('pause').onclick=()=>pmenu(true);$('res').onclick=()=>pmenu(false);$('home').onclick=home;
   places.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p;b.onclick=()=>{pmenu(false);W.teleport(i)};$('tele').append(b)});
   [['Pagi',7],['Siang',12.2],['Sore',16.6],['Malam',19.8]].forEach(([t,h])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{W.set_hour(h);pmenu(false)};$('hours').append(b)});
-  const sl=()=>{$('snd').textContent='Suara: '+(sound?'nyala':'mati');$('snd').className=sound?'on':'';if(mg)mg.gain.value=sound?.8:0};sl();$('snd').onclick=()=>{sound=!sound;store.set('snd',sound?1:0);audio();sl()};
+  const sl=()=>{$('snd').textContent='Semua suara: '+(sound?'nyala':'mati');$('snd').className=sound?'on':'';if(mg)mg.gain.value=sound?.8:0};sl();const ml=()=>{$('mus').textContent='Musik: '+(music?'nyala':'mati');$('mus').className=music?'on':''};ml();$('mus').onclick=()=>{music=!music;store.set('musik',music?1:0);audio();ml()};$('snd').onclick=()=>{sound=!sound;store.set('snd',sound?1:0);audio();sl()};
   let ql=+(store.get('q')||0);const Q=['otomatis','tinggi','ringan'];const qs=()=>{$('qual').textContent='Gambar: '+Q[ql];store.set('q',ql);scale=ql==2?.7:ql==1?1:auto};
   let se=+(store.get('sens')||1);const ss=()=>{$('sens').textContent='Putaran kamera: '+['pelan','sedang','cepat'][se];store.set('sens',se)};ss();$('sens').onclick=()=>{se=(se+1)%3;ss()};
   $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>toast('Layar penuh tidak diizinkan di sini'))};
@@ -359,12 +371,12 @@ async function boot(){
     document.body.classList.toggle('sibuk',busy);frames++}
   let last=performance.now(),run=true;
   function loop(t){if(!run)return;const dt=Math.max(0,Math.min((t-last)/1000,.1));last=t;
-    try{step(dt);const u=paint();const h=parseFloat($('clock').textContent)||7;ambience(dt,h);rebana(dt)}catch(e){console.error(e);run=false;toast('Ada gangguan. Muat ulang halaman, ya.');return}
+    try{step(dt);const u=paint();const h=parseFloat($('clock').textContent)||7;ambience(dt,h);mix(u,h)}catch(e){console.error(e);run=false;toast('Ada gangguan. Muat ulang halaman, ya.');return}
     if(ql==0&&frames>40&&!document.hidden){if(dt>.03)slow++;else slow=Math.max(0,slow-.6);if(slow>45&&auto>.5){auto=Math.max(.5,auto-.15);scale=auto;slow=0}}
     requestAnimationFrame(loop)}
-  addEventListener('pointerdown',()=>{if(state=='title')audio()});
-  step(.016);paint();show('load',0);show('menu0',1);const sv=+store.get('misi')||0;if(sv>0){$('cont').hidden=false;$('cont').textContent='Lanjutkan misi '+(sv+1)}
-  if(location.hash=='#uji')window.uji={W,mem,voices,get vs(){return vs},step,paint,cv,stop(){run=false},keys,press(){busy=false;held=true;edge=true},release,get busy(){return busy}};
+  addEventListener('click',()=>{if(ac&&ac.state!='running')ac.resume()},true);document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+  step(.016);paint();show('load',0);{const enter=()=>{show('gate',0);show('menu0',1);};$('gate').onclick=()=>{audio();enter()};audio();await new Promise(r=>setTimeout(r,120));if(ac?.state=='running')enter();else{show('gate',1);addEventListener('keydown',()=>{if(!$('gate').hidden)$('gate').click()})}}const sv=+store.get('misi')||0;if(sv>0){$('cont').hidden=false;$('cont').textContent='Lanjutkan misi '+(sv+1)}
+  if(location.hash=='#uji')window.uji={W,mem,voices,trk,get ac(){return ac},get vs(){return vs},step,paint,cv,stop(){run=false},keys,press(){busy=false;held=true;edge=true},release,get busy(){return busy}};
   requestAnimationFrame(loop);
 }
 }
